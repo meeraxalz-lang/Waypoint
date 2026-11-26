@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Waypoint</title>
+  <style>
+    body { max-width: 34rem; margin: 3rem auto; padding: 0 1rem;
+      font: 1rem/1.5 system-ui, sans-serif; background: #f6f4ed; color: #19352d; }
+    form { background: white; padding: 1.5rem; border-radius: 1rem; }
+    label { display: block; margin-bottom: .8rem; }
+    input { display: block; width: 100%; box-sizing: border-box;
+      padding: .55rem; font: inherit; }
+    button { padding: .65rem 1rem; font: inherit; cursor: pointer;
+      background: #19352d; color: white; border: 0; border-radius: .5rem; }
+    #result { white-space: pre-line; }
+  </style>
+</head>
+<body>
+  <h1>Waypoint</h1>
+  <p>See how a purchase could change your savings timeline.</p>
+  <form id="checkout">
+    <h2>Your savings goal</h2>
+    <label>Goal name <input id="goal" value="Laptop" required></label>
+    <label>Target amount (AED) <input id="target" type="number" min="0.01" step=".01" value="1000" required></label>
+    <label>Already saved (AED) <input id="saved" type="number" min="0" step=".01" value="400" required></label>
+    <label>Monthly savings (AED) <input id="monthly" type="number" min=".01" step=".01" value="200" required></label>
+    <h2>Demo checkout</h2>
+    <p>Headphones · AED 150</p>
+    <button>Review purchase</button>
+    <p id="result" role="status"></p>
+  </form>
+  <p>TKS Replicate demo · Sample numbers · No real payments</p>
+  <script>
+    const form = document.getElementById('checkout');
+    const result = document.getElementById('result');
+
+    form.addEventListener('input', () => { result.textContent = ''; });
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const cents = (id) => Math.round(form.elements[id].valueAsNumber * 100);
+      const saved = cents('saved');
+      const months = (balance) =>
+        Math.max(0, Math.ceil((cents('target') - balance) / cents('monthly')));
+      const duration = (count) => `${count} ${count === 1 ? 'month' : 'months'}`;
+      const purchase = 15000;
+      const before = `${form.elements.goal.value}\nKeep your savings: ${duration(months(saved))}`;
+      const after = saved >= purchase
+        ? `Pay AED 150 from your savings: ${duration(months(saved - purchase))}`
+        : 'Your current savings are below AED 150.';
+      result.textContent = `${before}\n${after}`;
+    });
+  </script>
+</body>
+</html>
