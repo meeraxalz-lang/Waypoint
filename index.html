@@ -1,55 +1,143 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Waypoint</title>
-  <style>
-    body { max-width: 34rem; margin: 3rem auto; padding: 0 1rem;
-      font: 1rem/1.5 system-ui, sans-serif; background: #f6f4ed; color: #19352d; }
-    form { background: white; padding: 1.5rem; border-radius: 1rem; }
-    label { display: block; margin-bottom: .8rem; }
-    input { display: block; width: 100%; box-sizing: border-box;
-      padding: .55rem; font: inherit; }
-    button { padding: .65rem 1rem; font: inherit; cursor: pointer;
-      background: #19352d; color: white; border: 0; border-radius: .5rem; }
-    #result { white-space: pre-line; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waypoint — Savings Simulator</title>
+<style>
+:root{--ink:#20251c;--paper:#f9f8f2;--line:#e1e3d5;--lime:#d9f776;--green:#374b2a}*{box-sizing:border-box}body{margin:0;background:#edeee4;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1200px;margin:auto;padding:22px clamp(14px,4vw,48px) 36px}nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;font-weight:750}nav small{font-weight:550}header{background:var(--ink);color:#fff;border-radius:26px;padding:clamp(24px,5vw,56px);margin-bottom:20px}header p{margin:12px 0 0;color:#d9dfd0}h1{font-size:clamp(2.35rem,6vw,5rem);letter-spacing:-.07em;line-height:1.03;margin:0;max-width:16ch}h1 em{color:var(--lime);font-style:normal}h2,h3,p{margin:0 0 10px}h2{font-size:1.35rem}h3{font-size:1rem}form.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start}.stack{display:grid;gap:16px}section,dialog{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:clamp(15px,3vw,24px)}label{display:block;font-size:.88rem;font-weight:650;margin-bottom:10px}input,select,button{font:inherit;color:inherit}input,select{display:block;width:100%;background:white;border:1px solid #818874;border-radius:9px;padding:8px;margin-top:4px}.fields,.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px}.wide{grid-column:1/-1}.products{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}button{border:0;border-radius:10px;padding:10px 14px;background:var(--lime);font-weight:750;cursor:pointer}button:disabled{opacity:.5;cursor:default}button.secondary{background:#e7eadc}.product{background:#efefe6;border:1px solid transparent;padding:9px 4px;font-size:.82rem}.product[aria-pressed=true]{border-color:var(--green);background:#e3edce}.product span{display:block;font-size:1.5rem}.product small{display:block}.forecast{background:#293626;color:white}.forecast p{color:#e2e8d8}.metric{background:#3c4a37;border-radius:12px;padding:12px;overflow-wrap:anywhere}.metric strong{display:block;color:var(--lime);font-size:clamp(1.05rem,3vw,1.8rem)}.bars{display:grid;gap:8px;margin:16px 0}.track{height:10px;border-radius:8px;background:#53634d;overflow:hidden}.fill{height:100%;background:#eff3dc}.fill.buy{background:var(--lime)}progress{width:100%;accent-color:var(--green)}footer,#status{margin-top:12px;font-size:.85rem}dialog{width:min(92vw,450px)}dialog::backdrop{background:#172215bb}.actions{display:flex;gap:8px;flex-wrap:wrap}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #638c30;outline-offset:2px}@media(max-width:720px){form.layout{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
-  <h1>Waypoint</h1>
-  <p>See how a purchase could change your savings timeline.</p>
-  <form id="checkout">
-    <h2>Your savings goal</h2>
-    <label>Goal name <input id="goal" value="Laptop" required></label>
-    <label>Target amount (AED) <input id="target" type="number" min="0.01" step=".01" value="1000" required></label>
-    <label>Already saved (AED) <input id="saved" type="number" min="0" step=".01" value="400" required></label>
-    <label>Monthly savings (AED) <input id="monthly" type="number" min=".01" step=".01" value="200" required></label>
-    <h2>Demo checkout</h2>
-    <p>Headphones · AED 150</p>
-    <button>Review purchase</button>
-    <p id="result" role="status"></p>
-  </form>
-  <p>TKS Replicate demo · Sample numbers · No real payments</p>
-  <script>
-    const form = document.getElementById('checkout');
-    const result = document.getElementById('result');
+<main>
+<nav><span>↗ Waypoint</span><small>TKS Replicate</small></nav>
+<header><h1>What does it cost <em>in time?</em></h1><p>Try a demo purchase and see when you’d reach your savings goal.</p></header>
+<form id="simulator" class="layout">
+<div class="stack">
+<section>
+<h2>Your goal</h2>
+<div class="fields">
+<label class="wide">Goal name<input name="goal" value="Laptop" required maxlength="70"></label>
+<label>Target (AED)<input name="target" type="number" min=".01" max="100000000" step=".01" value="1000" required></label>
+<label>Already saved (AED)<input name="saved" type="number" min="0" max="100000000" step=".01" value="400" required></label>
+<label class="wide">Monthly savings (AED)<input name="monthly" type="number" min=".01" max="100000000" step=".01" value="200" required></label>
+</div>
+<label for="progress" id="progressText">40% saved</label><progress id="progress" max="100" value="40"></progress>
+</section>
+<section>
+<h2>Demo shop</h2>
+<div class="products">
+<button class="product" type="button" data-price="150" aria-pressed="true"><span aria-hidden="true">🎧</span>Headphones<small>AED 150</small></button>
+<button class="product" type="button" data-price="250" aria-pressed="false"><span aria-hidden="true">🧥</span>Jacket<small>AED 250</small></button>
+<button class="product" type="button" data-price="45" aria-pressed="false"><span aria-hidden="true">🥡</span>Takeout<small>AED 45</small></button>
+</div>
+<label>Cart price (AED)<input name="price" type="number" min=".01" max="100000000" step=".01" value="150" required></label>
+<label>Pay from<select name="funding"><option value="goal">My goal savings</option><option value="budget">A separate spending budget</option></select></label>
+</section>
+</div>
+<div class="stack">
+<section class="forecast" aria-labelledby="forecastTitle">
+<h2 id="forecastTitle">Laptop forecast</h2>
+<div class="summary">
+<div class="metric">Skip purchase<strong id="skipTime">3 months</strong></div>
+<div class="metric">Buy purchase<strong id="buyTime">4 months</strong></div>
+</div>
+<div class="bars" aria-hidden="true" id="bars">
+<div class="track"><div class="fill" id="skipBar"></div></div>
+<div class="track"><div class="fill buy" id="buyBar"></div></div>
+</div>
+<p id="insight" role="status"></p>
+</section>
+<section>
+<h2>Make the call</h2>
+<div class="actions"><button id="checkout">Review demo checkout</button><button class="secondary" type="reset">Reset demo</button></div>
+<p id="status" role="status"></p>
+</section>
+</div>
+</form>
+<footer>Fictional checkout. Calculations run in your browser. No payments are taken.</footer>
+</main>
+<dialog id="review" aria-labelledby="reviewTitle">
+<h2 id="reviewTitle">Before you pay</h2><p id="reviewText"></p>
+<form method="dialog" class="actions">
+<button class="secondary" value="skip" autofocus>Skip purchase</button><button value="buy">Buy in demo</button>
+</form>
+</dialog>
+<script>
+const form = document.querySelector('#simulator');
+const fields = form.elements;
+const products = document.querySelectorAll('.product');
+const review = document.querySelector('#review');
+const status = document.querySelector('#status');
+const checkout = document.querySelector('#checkout');
+const insight = document.querySelector('#insight');
+const money = new Intl.NumberFormat('en-AE', {style:'currency', currency:'AED'});
+const cents = (name) => Math.round(fields[name].valueAsNumber * 100);
+const monthsToGoal = (target, balance, monthly) => Math.max(0, Math.ceil((target - balance) / monthly));
+const duration = (months) => months === 1 ? '1 month' : months + ' months';
 
-    form.addEventListener('input', () => { result.textContent = ''; });
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      const cents = (id) => Math.round(form.elements[id].valueAsNumber * 100);
-      const saved = cents('saved');
-      const months = (balance) =>
-        Math.max(0, Math.ceil((cents('target') - balance) / cents('monthly')));
-      const duration = (count) => `${count} ${count === 1 ? 'month' : 'months'}`;
-      const purchase = 15000;
-      const before = `${form.elements.goal.value}\nKeep your savings: ${duration(months(saved))}`;
-      const after = saved >= purchase
-        ? `Pay AED 150 from your savings: ${duration(months(saved - purchase))}`
-        : 'Your current savings are below AED 150.';
-      result.textContent = `${before}\n${after}`;
-    });
-  </script>
+function selectProduct(selected) {
+  products.forEach((product) => product.setAttribute('aria-pressed', String(product === selected)));
+}
+function updateForecast() {
+  const target = cents('target');
+  const saved = cents('saved');
+  const monthly = cents('monthly');
+  const price = cents('price');
+  const fromSavings = fields.funding.value === 'goal';
+  const unavailable = fromSavings && price > saved;
+  const valid = form.checkValidity() && Boolean(fields.goal.value.trim());
+  const progress = target > 0 && saved >= 0 ? Math.min(100, Math.floor(saved / target * 100)) : 0;
+  document.querySelector('#progress').value = progress;
+  document.querySelector('#progressText').textContent = progress + '% saved';
+  document.querySelector('#forecastTitle').textContent = (fields.goal.value.trim() || 'Goal') + ' forecast';
+  checkout.disabled = !valid;
+  const before = valid ? monthsToGoal(target, saved, monthly) : 0;
+  const after = valid && !unavailable ? monthsToGoal(target, fromSavings ? saved - price : saved, monthly) : 0;
+  document.querySelector('#skipTime').textContent = valid ? duration(before) : '—';
+  document.querySelector('#buyTime').textContent = valid ? (unavailable ? 'Insufficient savings' : duration(after)) : '—';
+  const scale = Math.max(before, after, 1);
+  document.querySelector('#skipBar').style.width = (100 * before / scale) + '%';
+  document.querySelector('#buyBar').style.width = (100 * after / scale) + '%';
+  if (!valid) {
+    insight.textContent = 'Enter a goal name and valid amounts to see the forecast.';
+  } else if (unavailable) {
+    insight.textContent = 'The cart costs more than you’ve set aside for this goal.';
+  } else if (!fromSavings) {
+    insight.textContent = 'Your timeline stays the same if you keep your monthly contributions on plan.';
+  } else if (after === before) {
+    insight.textContent = 'The purchase reduces your balance, but you reach the goal in the same number of monthly contributions.';
+  } else {
+    insight.textContent = 'Paying from goal savings adds ' + duration(after - before) + ' to your estimated timeline.';
+  }
+  return {available: !unavailable, price};
+}
+products.forEach((product) => product.addEventListener('click', () => {
+  fields.price.value = product.dataset.price;
+  selectProduct(product);
+  status.textContent = '';
+  updateForecast();
+}));
+fields.price.addEventListener('input', () => selectProduct(null));
+form.addEventListener('input', () => { status.textContent = ''; updateForecast(); });
+form.addEventListener('reset', () => requestAnimationFrame(() => {
+  selectProduct(products[0]);
+  status.textContent = '';
+  updateForecast();
+}));
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const {available, price} = updateForecast();
+  document.querySelector('#reviewText').textContent = money.format(price / 100) + ' · ' + insight.textContent;
+  review.querySelector('[value="buy"]').disabled = !available;
+  review.returnValue = '';
+  review.showModal();
+});
+review.addEventListener('close', () => {
+  const messages = {skip:'Purchase skipped.', buy:'Demo purchase complete.'};
+  status.textContent = messages[review.returnValue] || '';
+});
+updateForecast();
+</script>
 </body>
 </html>
