@@ -2,142 +2,353 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Waypoint — Savings Simulator</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="See what a purchase would do to your savings goal before you buy.">
+<title>Waypoint | Before you buy</title>
 <style>
-:root{--ink:#20251c;--paper:#f9f8f2;--line:#e1e3d5;--lime:#d9f776;--green:#374b2a}*{box-sizing:border-box}body{margin:0;background:#edeee4;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1200px;margin:auto;padding:22px clamp(14px,4vw,48px) 36px}nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;font-weight:750}nav small{font-weight:550}header{background:var(--ink);color:#fff;border-radius:26px;padding:clamp(24px,5vw,56px);margin-bottom:20px}header p{margin:12px 0 0;color:#d9dfd0}h1{font-size:clamp(2.35rem,6vw,5rem);letter-spacing:-.07em;line-height:1.03;margin:0;max-width:16ch}h1 em{color:var(--lime);font-style:normal}h2,h3,p{margin:0 0 10px}h2{font-size:1.35rem}h3{font-size:1rem}form.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start}.stack{display:grid;gap:16px}section,dialog{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:clamp(15px,3vw,24px)}label{display:block;font-size:.88rem;font-weight:650;margin-bottom:10px}input,select,button{font:inherit;color:inherit}input,select{display:block;width:100%;background:white;border:1px solid #818874;border-radius:9px;padding:8px;margin-top:4px}.fields,.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px}.wide{grid-column:1/-1}.products{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}button{border:0;border-radius:10px;padding:10px 14px;background:var(--lime);font-weight:750;cursor:pointer}button:disabled{opacity:.5;cursor:default}button.secondary{background:#e7eadc}.product{background:#efefe6;border:1px solid transparent;padding:9px 4px;font-size:.82rem}.product[aria-pressed=true]{border-color:var(--green);background:#e3edce}.product span{display:block;font-size:1.5rem}.product small{display:block}.forecast{background:#293626;color:white}.forecast p{color:#e2e8d8}.metric{background:#3c4a37;border-radius:12px;padding:12px;overflow-wrap:anywhere}.metric strong{display:block;color:var(--lime);font-size:clamp(1.05rem,3vw,1.8rem)}.bars{display:grid;gap:8px;margin:16px 0}.track{height:10px;border-radius:8px;background:#53634d;overflow:hidden}.fill{height:100%;background:#eff3dc}.fill.buy{background:var(--lime)}progress{width:100%;accent-color:var(--green)}footer,#status{margin-top:12px;font-size:.85rem}dialog{width:min(92vw,450px)}dialog::backdrop{background:#172215bb}.actions{display:flex;gap:8px;flex-wrap:wrap}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #638c30;outline-offset:2px}@media(max-width:720px){form.layout{grid-template-columns:1fr}}
+:root{color-scheme:dark;--ink:#eef5ff;--muted:#adc0d9;--line:#39506d;--blue:#9dd4ff;--panel:#12213a}
+*{box-sizing:border-box}body{margin:0;background:#080f1e;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main,nav{width:min(1120px,calc(100% - 32px));margin:auto}nav{display:flex;align-items:center;justify-content:space-between;padding:20px 0;gap:12px}.brand{font-weight:800;font-size:1.28rem;letter-spacing:-.035em}.mark{display:inline-grid;place-items:center;background:linear-gradient(135deg,#fbfdff,#88b7ed 50%,#537bab);color:#081d39;width:32px;height:32px;border-radius:9px;margin-right:8px}
+.hero{position:relative;overflow:hidden;isolation:isolate;padding:clamp(28px,6vw,62px);border-radius:26px;border:1px solid #53779f;background:radial-gradient(ellipse at 88% 16%,#518ad0 0%,transparent 47%),linear-gradient(125deg,#121f37,#1d3f6d 70%,#192d50);box-shadow:inset 0 1px #c7e4ff88}.hero::after{content:"";position:absolute;z-index:-1;right:9%;top:-38%;width:26%;height:175%;rotate:27deg;background:linear-gradient(90deg,transparent,#d5edff18,transparent);border-inline:1px solid #d5edff20}.hero h1{font-size:clamp(2.6rem,7vw,5.15rem);letter-spacing:-.07em;line-height:1.02;max-width:13ch;margin:0 0 16px}.hero p{margin:0;color:#d9eaff;max-width:44ch}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;align-items:start}.stack{display:grid;gap:16px}.panel{background:linear-gradient(155deg,#182b46,#101d32 65%);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,25px);box-shadow:inset 0 1px #a9ccf322}h2{font-size:1.4rem;letter-spacing:-.03em;margin:0 0 10px}p{margin:0 0 12px}.muted,small{color:var(--muted)}.fields,.metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px}.full{grid-column:1/-1}label{display:grid;gap:5px;font-size:.9rem;font-weight:650}input,select,button{font:inherit}input,select{min-width:0;width:100%;background:#0b172a;color:var(--ink);border:1px solid #526983;border-radius:9px;padding:8px 10px}button{padding:9px 14px;border:1px solid #9bc5ed;border-radius:10px;background:linear-gradient(150deg,#f3f9ff,#95bce4 62%,#80acd9);color:#0b213d;font-weight:750;cursor:pointer}button.alt{background:#192b45;color:#eaf5ff;border-color:#587491}button:disabled{opacity:.5;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #a4dbff;outline-offset:2px}.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+progress{width:100%;height:11px;accent-color:#9cd4ff;margin:6px 0}.balance{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px}.metric{background:#0b182a;border:1px solid #3f6286;border-radius:12px;padding:12px;overflow-wrap:anywhere}.metric strong{display:block;margin-top:4px;color:var(--blue);font-size:clamp(1rem,3vw,1.6rem);line-height:1.15}.deadline{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.deadline h3{margin:0 0 6px;font-size:1rem}.status{color:#b9e2ff;margin:8px 0 0}.status:empty{display:none}ul{padding:0;margin:10px 0 0;list-style:none}li{border-top:1px solid var(--line);padding:8px 0;display:flex;justify-content:space-between;gap:12px;overflow-wrap:anywhere}footer{padding:20px 0;color:var(--muted);font-size:.9rem}
+@media(max-width:720px){.grid{grid-template-columns:1fr}}@media(max-width:390px){.fields{grid-template-columns:1fr}}
+.shortlist-row{align-items:center}.shortlist-row>span{min-width:0;flex:1}.shortlist-row button{font-size:.85rem;padding:5px 8px}.shortlist-total{margin-top:12px}.shortlist-total strong{color:var(--blue)}[hidden]{display:none!important}
 </style>
 </head>
 <body>
+<nav><span class="brand"><span class="mark" aria-hidden="true">W</span>Waypoint</span><button class="alt" type="button" id="demo">Load demo</button></nav>
 <main>
-<nav><span>↗ Waypoint</span><small>TKS Replicate</small></nav>
-<header><h1>What does it cost <em>in time?</em></h1><p>Try a demo purchase and see when you’d reach your savings goal.</p></header>
-<form id="simulator" class="layout">
+<header class="hero"><h1>What does it cost in time?</h1><p>Check what a purchase would do to your savings goal before you buy.</p></header>
+<div class="grid">
 <div class="stack">
-<section>
-<h2>Your goal</h2>
-<div class="fields">
-<label class="wide">Goal name<input name="goal" value="Laptop" required maxlength="70"></label>
-<label>Target (AED)<input name="target" type="number" min=".01" max="100000000" step=".01" value="1000" required></label>
-<label>Already saved (AED)<input name="saved" type="number" min="0" max="100000000" step=".01" value="400" required></label>
-<label class="wide">Monthly savings (AED)<input name="monthly" type="number" min=".01" max="100000000" step=".01" value="200" required></label>
-</div>
-<label for="progress" id="progressText">40% saved</label><progress id="progress" max="100" value="40"></progress>
-</section>
-<section>
-<h2>Demo shop</h2>
-<div class="products">
-<button class="product" type="button" data-price="150" aria-pressed="true"><span aria-hidden="true">🎧</span>Headphones<small>AED 150</small></button>
-<button class="product" type="button" data-price="250" aria-pressed="false"><span aria-hidden="true">🧥</span>Jacket<small>AED 250</small></button>
-<button class="product" type="button" data-price="45" aria-pressed="false"><span aria-hidden="true">🥡</span>Takeout<small>AED 45</small></button>
-</div>
-<label>Cart price (AED)<input name="price" type="number" min=".01" max="100000000" step=".01" value="150" required></label>
-<label>Pay from<select name="funding"><option value="goal">My goal savings</option><option value="budget">A separate spending budget</option></select></label>
-</section>
-</div>
-<div class="stack">
-<section class="forecast" aria-labelledby="forecastTitle">
-<h2 id="forecastTitle">Laptop forecast</h2>
-<div class="summary">
-<div class="metric">Skip purchase<strong id="skipTime">3 months</strong></div>
-<div class="metric">Buy purchase<strong id="buyTime">4 months</strong></div>
-</div>
-<div class="bars" aria-hidden="true" id="bars">
-<div class="track"><div class="fill" id="skipBar"></div></div>
-<div class="track"><div class="fill buy" id="buyBar"></div></div>
-</div>
-<p id="insight" role="status"></p>
-</section>
-<section>
-<h2>Make the call</h2>
-<div class="actions"><button id="checkout">Review demo checkout</button><button class="secondary" type="reset">Reset demo</button></div>
-<p id="status" role="status"></p>
-</section>
-</div>
+<section class="panel">
+<h2>Your savings goal</h2>
+<form id="goal" class="fields">
+<label class="full">Goal name<input name="title" placeholder="e.g. A laptop" maxlength="60" required></label>
+<label>Target (AED)<input name="target" type="number" min=".01" max="10000000" step=".01" required></label>
+<label>Already saved (AED)<input name="balance" type="number" min="0" max="10000000" step=".01" required></label>
+<label>Weekly savings (AED)<input name="pace" type="number" min="0" max="10000000" step=".01" required></label>
+<label>Goal deadline<input name="deadline" type="date" required></label>
+<div class="full"><button>Save goal</button></div>
 </form>
-<footer>Fictional checkout. Calculations run in your browser. No payments are taken.</footer>
+<div class="balance"><strong id="balance">AED 0.00 saved</strong><span class="muted" id="percent">0%</span></div>
+<progress id="progress" aria-label="Savings goal progress" value="0" max="100"></progress>
+<p class="status" id="goalStatus" role="status"></p>
+</section>
+<section class="panel">
+<h2>Activity</h2>
+<form id="deposit">
+<label>Amount set aside (AED)<input name="amount" type="number" min=".01" max="10000000" step=".01" required></label>
+<div class="actions"><button id="add" disabled>Add savings</button></div>
+</form>
+<p class="status" id="activityStatus" role="status"></p>
+<p id="empty" class="muted">Your savings and logged purchases appear here.</p>
+<ul id="history"></ul>
+</section>
+</div>
+<div class="stack">
+<section class="panel">
+<h2>Before you buy</h2>
+<form id="purchase" class="fields">
+<label class="full">Item<input name="item" maxlength="60" placeholder="e.g. Headphones" required></label>
+<label>Price (AED)<input name="price" type="number" min=".01" max="10000000" step=".01" required></label>
+<label>Pay from<select name="funding"><option value="goal">Goal savings</option><option value="budget">Separate budget</option></select></label>
+<div class="full actions"><button id="shortlistAdd" type="button" disabled>Shortlist item</button><button id="log" class="alt" disabled>Log purchase</button></div>
+</form>
+<p class="status" id="purchaseStatus" role="status"></p>
+</section>
+<section class="panel">
+<h2>Goal forecast</h2>
+<div class="metrics">
+<div class="metric">Skip purchase<strong id="skip">—</strong></div>
+<div class="metric">Buy purchase<strong id="buy">—</strong></div>
+</div>
+<p class="status" id="forecast" aria-live="polite"></p>
+<div class="deadline"><h3>Keep my goal date</h3><p id="plan" class="muted">Save a goal to see your spending room.</p></div>
+</section>
+<section class="panel" aria-labelledby="shortlistTitle">
+<h2 id="shortlistTitle">Purchase shortlist</h2>
+<p class="muted">Save items you’re deciding on. Try one or compare buying them together.</p>
+<ul id="shortlist"></ul>
+<div id="shortlistSummary" hidden>
+<p class="shortlist-total">Total <strong id="shortlistTotal"></strong></p>
+<button class="alt" id="compareTogether" type="button">Compare all items</button>
+</div>
+<p class="status" id="shortlistStatus" role="status"></p>
+</section>
+</div>
+</div>
+<footer id="storageNote">Your entries stay in this browser. All amounts are in AED.</footer>
 </main>
-<dialog id="review" aria-labelledby="reviewTitle">
-<h2 id="reviewTitle">Before you pay</h2><p id="reviewText"></p>
-<form method="dialog" class="actions">
-<button class="secondary" value="skip" autofocus>Skip purchase</button><button value="buy">Buy in demo</button>
-</form>
-</dialog>
 <script>
-const form = document.querySelector('#simulator');
-const fields = form.elements;
-const products = document.querySelectorAll('.product');
-const review = document.querySelector('#review');
-const status = document.querySelector('#status');
-const checkout = document.querySelector('#checkout');
-const insight = document.querySelector('#insight');
-const money = new Intl.NumberFormat('en-AE', {style:'currency', currency:'AED'});
-const cents = (name) => Math.round(fields[name].valueAsNumber * 100);
-const monthsToGoal = (target, balance, monthly) => Math.max(0, Math.ceil((target - balance) / monthly));
-const duration = (months) => months === 1 ? '1 month' : months + ' months';
-
-function selectProduct(selected) {
-  products.forEach((product) => product.setAttribute('aria-pressed', String(product === selected)));
+const byId = id => document.getElementById(id);
+const goal = byId('goal');
+const purchase = byId('purchase');
+const deposit = byId('deposit');
+const key = 'waypoint.goal.v1';
+const shortlistKey = 'waypoint.shortlist.v1';
+const dayLength = 86400000;
+const maxCents = 1000000000;
+const currency = new Intl.NumberFormat('en-AE', {style:'currency', currency:'AED'});
+const money = cents => currency.format(cents / 100);
+const cents = input => Math.round(input.valueAsNumber * 100);
+const dateOnly = date => new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0,10);
+const daysUntil = date => Math.round((Date.parse(date) - Date.parse(dateOnly(new Date()))) / dayLength);
+let personal = null;
+let demo = null;
+let shortlist = [];
+let demoShortlist = [];
+try {
+  const saved = JSON.parse(localStorage.getItem(shortlistKey));
+  if (Array.isArray(saved)) shortlist = saved;
+} catch {
+  byId('shortlistStatus').textContent = 'The shortlist could not be loaded.';
+}
+try {
+  personal = JSON.parse(localStorage.getItem(key));
+} catch {
+  byId('storageNote').textContent = 'Saved data could not be loaded. Check your browser storage settings.';
+}
+const current = () => demo || personal;
+function commit(next) {
+  if (demo) {
+    demo = next;
+    return true;
+  }
+  try {
+    localStorage.setItem(key, JSON.stringify(next));
+    personal = next;
+    return true;
+  } catch {
+    byId('storageNote').textContent = 'Browser storage is unavailable. Changes could not be saved.';
+    return false;
+  }
+}
+function populate() {
+  const record = current();
+  for (const name of ['title','balance','target','pace','deadline']) {
+    goal.elements[name].value = record ? (typeof record[name] === 'number' ? record[name] / 100 : record[name]) : '';
+  }
+  byId('demo').textContent = demo ? 'Exit demo' : 'Load demo';
+}
+function weeksToGoal(record, balance) {
+  const remaining = Math.max(0, record.target - balance);
+  return remaining === 0 ? 0 : record.pace ? Math.ceil(remaining / record.pace) : Infinity;
+}
+function duration(weeks) {
+  if (!Number.isFinite(weeks)) return 'No estimate';
+  if (weeks === 0) return 'Goal reached';
+  return weeks + (weeks === 1 ? ' week' : ' weeks');
 }
 function updateForecast() {
-  const target = cents('target');
-  const saved = cents('saved');
-  const monthly = cents('monthly');
-  const price = cents('price');
-  const fromSavings = fields.funding.value === 'goal';
-  const unavailable = fromSavings && price > saved;
-  const valid = form.checkValidity() && Boolean(fields.goal.value.trim());
-  const progress = target > 0 && saved >= 0 ? Math.min(100, Math.floor(saved / target * 100)) : 0;
-  document.querySelector('#progress').value = progress;
-  document.querySelector('#progressText').textContent = progress + '% saved';
-  document.querySelector('#forecastTitle').textContent = (fields.goal.value.trim() || 'Goal') + ' forecast';
-  checkout.disabled = !valid;
-  const before = valid ? monthsToGoal(target, saved, monthly) : 0;
-  const after = valid && !unavailable ? monthsToGoal(target, fromSavings ? saved - price : saved, monthly) : 0;
-  document.querySelector('#skipTime').textContent = valid ? duration(before) : '—';
-  document.querySelector('#buyTime').textContent = valid ? (unavailable ? 'Insufficient savings' : duration(after)) : '—';
-  const scale = Math.max(before, after, 1);
-  document.querySelector('#skipBar').style.width = (100 * before / scale) + '%';
-  document.querySelector('#buyBar').style.width = (100 * after / scale) + '%';
-  if (!valid) {
-    insight.textContent = 'Enter a goal name and valid amounts to see the forecast.';
-  } else if (unavailable) {
-    insight.textContent = 'The cart costs more than you’ve set aside for this goal.';
-  } else if (!fromSavings) {
-    insight.textContent = 'Your timeline stays the same if you keep your monthly contributions on plan.';
-  } else if (after === before) {
-    insight.textContent = 'The purchase reduces your balance, but you reach the goal in the same number of monthly contributions.';
-  } else {
-    insight.textContent = 'Paying from goal savings adds ' + duration(after - before) + ' to your estimated timeline.';
+  const record = current();
+  const price = cents(purchase.elements.price);
+  const hasPrice = purchase.elements.price.validity.valid;
+  const fromGoal = purchase.elements.funding.value === 'goal';
+  byId('shortlistAdd').disabled = !purchase.checkValidity() || !purchase.elements.item.value.trim();
+  const canPay = !fromGoal || price <= (record?.balance ?? 0);
+  byId('log').disabled = !record || !purchase.checkValidity() || !purchase.elements.item.value.trim() || !canPay;
+  byId('skip').textContent = record ? duration(weeksToGoal(record, record.balance)) : '—';
+  byId('buy').textContent = '—';
+  byId('forecast').textContent = '';
+  byId('plan').textContent = 'Save a goal to see your spending room.';
+  if (!record) return;
+
+  const weeksLeft = Math.max(0, Math.floor(daysUntil(record.deadline) / 7));
+  const available = record.balance + weeksLeft * record.pace - record.target;
+  const spendingRoom = Math.max(0, Math.min(record.balance, available));
+  let plan = 'Room in goal savings by your deadline: ' + money(spendingRoom) + '.';
+  if (available < 0) plan += ' Your current plan is already short by ' + money(-available) + '.';
+  if (daysUntil(record.deadline) < 0) plan = 'Your deadline has passed. Save a new date to recalculate.';
+  if (hasPrice) {
+    const afterBalance = record.balance - (fromGoal ? price : 0);
+    const before = weeksToGoal(record, record.balance);
+    const after = canPay ? weeksToGoal(record, afterBalance) : Infinity;
+    byId('buy').textContent = canPay ? duration(after) : 'Insufficient savings';
+    if (!canPay) {
+      byId('forecast').textContent = 'The purchase costs more than your goal balance.';
+    } else if (!fromGoal) {
+      byId('forecast').textContent = 'The forecast stays the same if this comes from a separate budget and your weekly savings stay on plan.';
+    } else if (Number.isFinite(after) && after > before) {
+      byId('forecast').textContent = 'Buying adds ' + duration(after - before) + ' to your estimated timeline.';
+    } else if (after === before && Number.isFinite(after)) {
+      byId('forecast').textContent = 'Buying lowers your balance, with the same estimated number of weekly deposits.';
+    }
+    if (canPay && daysUntil(record.deadline) >= 0) {
+      const shortfall = Math.max(0, record.target - afterBalance - weeksLeft * record.pace);
+      if (shortfall && weeksLeft) plan += ' To buy and meet the date, add ' + money(Math.ceil(shortfall / weeksLeft)) + ' per week to your plan.';
+      if (shortfall && !weeksLeft) plan += ' You would need ' + money(shortfall) + ' before the deadline.';
+      if (!shortfall) plan += ' This purchase fits your goal timeline.';
+    }
   }
-  return {available: !unavailable, price};
+  byId('plan').textContent = plan;
 }
-products.forEach((product) => product.addEventListener('click', () => {
-  fields.price.value = product.dataset.price;
-  selectProduct(product);
-  status.textContent = '';
+function render() {
+  const record = current();
+  const percent = record ? Math.floor(record.balance * 100 / record.target) : 0;
+  byId('balance').textContent = money(record?.balance ?? 0) + ' saved';
+  byId('percent').textContent = percent + '%';
+  byId('progress').value = Math.min(100, percent);
+  byId('add').disabled = !record;
+  byId('empty').hidden = Boolean(record?.history.length);
+  const rows = (record?.history ?? []).map(entry => {
+    const row = document.createElement('li');
+    const label = document.createElement('span');
+    const amount = document.createElement('strong');
+    label.textContent = entry.date + ' · ' + entry.label;
+    amount.textContent = entry.amount;
+    row.append(label, amount);
+    return row;
+  });
+  byId('history').replaceChildren(...rows);
   updateForecast();
-}));
-fields.price.addEventListener('input', () => selectProduct(null));
-form.addEventListener('input', () => { status.textContent = ''; updateForecast(); });
-form.addEventListener('reset', () => requestAnimationFrame(() => {
-  selectProduct(products[0]);
-  status.textContent = '';
+  renderShortlist();
+}
+
+const activeShortlist = () => demo ? demoShortlist : shortlist;
+function saveShortlist(next) {
+  if (demo) {
+    demoShortlist = next;
+  } else {
+    try {
+      localStorage.setItem(shortlistKey, JSON.stringify(next));
+      shortlist = next;
+    } catch {
+      byId('shortlistStatus').textContent = 'The shortlist could not be saved in this browser.';
+      return false;
+    }
+  }
+  renderShortlist();
+  return true;
+}
+function fillPurchase(title, price) {
+  if (price > maxCents) {
+    byId('shortlistStatus').textContent = 'The combined price exceeds the forecast limit.';
+    return;
+  }
+  purchase.elements.item.value = title;
+  purchase.elements.price.value = (price / 100).toFixed(2);
+  byId('purchaseStatus').textContent = '';
   updateForecast();
-}));
-form.addEventListener('submit', (event) => {
+  byId('skip').closest('section').scrollIntoView({block:'nearest'});
+}
+function shortlistButton(text, action, label) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'alt';
+  button.textContent = text;
+  button.setAttribute('aria-label', label);
+  button.addEventListener('click', action);
+  return button;
+}
+function renderShortlist() {
+  const items = activeShortlist();
+  const rows = items.map((item, index) => {
+    const row = document.createElement('li');
+    row.className = 'shortlist-row';
+    const label = document.createElement('span');
+    label.textContent = item.title + ' · ' + money(item.price);
+    const compare = shortlistButton('Compare', () => fillPurchase(item.title, item.price), 'Compare ' + item.title);
+    const remove = shortlistButton('Remove', () => {
+      if (saveShortlist(activeShortlist().filter((_, position) => position !== index))) {
+        byId('shortlistStatus').textContent = 'Removed ' + item.title + '.';
+      }
+    }, 'Remove ' + item.title);
+    row.append(label, compare, remove);
+    return row;
+  });
+  byId('shortlist').replaceChildren(...rows);
+  byId('shortlistTotal').textContent = money(items.reduce((sum, item) => sum + item.price, 0));
+  byId('shortlistSummary').hidden = !items.length;
+  byId('compareTogether').disabled = items.length < 2;
+}
+byId('shortlistAdd').addEventListener('click', () => {
+  if (byId('shortlistAdd').disabled) return;
+  const title = purchase.elements.item.value.trim();
+  const price = cents(purchase.elements.price);
+  if (saveShortlist([...activeShortlist(), {title, price}])) {
+    byId('shortlistStatus').textContent = 'Added ' + title + ' to the shortlist.';
+  }
+});
+byId('compareTogether').addEventListener('click', () => {
+  const items = activeShortlist();
+  fillPurchase(items.length + ' shortlisted items', items.reduce((sum, item) => sum + item.price, 0));
+});
+goal.addEventListener('submit', event => {
   event.preventDefault();
-  const {available, price} = updateForecast();
-  document.querySelector('#reviewText').textContent = money.format(price / 100) + ' · ' + insight.textContent;
-  review.querySelector('[value="buy"]').disabled = !available;
-  review.returnValue = '';
-  review.showModal();
+  const title = goal.elements.title.value.trim();
+  if (!title) {
+    byId('goalStatus').textContent = 'Enter a name for your goal.';
+    return;
+  }
+  const next = {title, target:cents(goal.elements.target), balance:cents(goal.elements.balance),
+    pace:cents(goal.elements.pace), deadline:goal.elements.deadline.value, history:current()?.history ?? []};
+  if (daysUntil(next.deadline) < 0) {
+    byId('goalStatus').textContent = 'Choose today or a future deadline.';
+    return;
+  }
+  if (commit(next)) {
+    byId('goalStatus').textContent = demo ? 'Demo goal updated.' : 'Goal saved in this browser.';
+    render();
+  }
 });
-review.addEventListener('close', () => {
-  const messages = {skip:'Purchase skipped.', buy:'Demo purchase complete.'};
-  status.textContent = messages[review.returnValue] || '';
+function logEntry(change, label, amount, statusId) {
+  const record = current();
+  if (!record) return false;
+  const balance = record.balance + change;
+  if (balance < 0 || balance > maxCents) {
+    byId(statusId).textContent = 'This entry would put your balance outside its supported range.';
+    return false;
+  }
+  const history = [{date:dateOnly(new Date()), label, amount}, ...record.history];
+  if (!commit({...record, balance, history})) return false;
+  goal.elements.balance.value = balance / 100;
+  byId(statusId).textContent = demo ? 'Added to demo activity.' : 'Added to your activity.';
+  render();
+  return true;
+}
+deposit.addEventListener('submit', event => {
+  event.preventDefault();
+  const amount = cents(deposit.elements.amount);
+  if (logEntry(amount, 'Savings added', '+' + money(amount), 'activityStatus')) deposit.reset();
 });
-updateForecast();
+purchase.addEventListener('input', () => {
+  byId('purchaseStatus').textContent = '';
+  updateForecast();
+});
+purchase.addEventListener('submit', event => {
+  event.preventDefault();
+  if (byId('log').disabled) return;
+  const amount = cents(purchase.elements.price);
+  const fromGoal = purchase.elements.funding.value === 'goal';
+  const label = purchase.elements.item.value.trim() + (fromGoal ? ' · Goal savings' : ' · Separate budget');
+  if (logEntry(fromGoal ? -amount : 0, label, '−' + money(amount), 'purchaseStatus')) {
+    purchase.reset();
+    updateForecast();
+  }
+});
+byId('demo').addEventListener('click', () => {
+  purchase.reset();
+  deposit.reset();
+  if (demo) {
+    demo = null;
+  } else {
+    const end = new Date();
+    end.setDate(end.getDate() + 42);
+    demo = {title:'New laptop', target:100000, balance:40000, pace:10000, deadline:dateOnly(end), history:[]};
+    demoShortlist = [{title:'Headphones',price:15000},{title:'Laptop sleeve',price:5000}];
+    purchase.elements.item.value = 'Headphones';
+    purchase.elements.price.value = '150';
+  }
+  byId('goalStatus').textContent = demo ? 'Demo mode. Your saved goal is kept separate.' : '';
+  byId('purchaseStatus').textContent = '';
+  byId('activityStatus').textContent = '';
+  byId('shortlistStatus').textContent = '';
+  populate();
+  render();
+});
+populate();
+render();
 </script>
 </body>
 </html>
